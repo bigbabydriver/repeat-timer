@@ -1,5 +1,5 @@
 // 오프라인용 서비스워커: 앱 파일을 캐시하고, 온라인이면 최신본으로 갱신
-const CACHE = 'repeat-timer-v3';
+const CACHE = 'repeat-timer-v4';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -18,7 +18,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    fetch(e.request)
+    // 같은 사이트 파일은 기기 캐시를 거치지 않고 서버에 새 버전이 있는지 확인
+    fetch(e.request, new URL(e.request.url).origin === location.origin ? { cache: 'no-cache' } : {})
       .then(res => {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
