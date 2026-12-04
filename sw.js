@@ -1,6 +1,6 @@
 // 오프라인용 서비스워커: 앱 파일을 캐시하고, 온라인이면 최신본으로 갱신
-const CACHE = 'repeat-timer-v6';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
+const CACHE = 'repeat-timer-v7';
+const FILES = ['./', './index.html', './manifest.webmanifest', './banbok-180.png', './banbok-192.png', './banbok-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
