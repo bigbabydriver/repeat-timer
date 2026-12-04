@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>리피트 타이머</title>
-<meta name="theme-color" content="#111214">
+<meta name="theme-color" content="#17191E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,56 +12,64 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 /* VOICE: 연습실 벽에 걸린 큰 타이머 — 멀리서도 한눈에
    IDEA: 스테이지 앰프의 컬러 램프 — 단계마다 화면 전체 색이 바뀜
    PICTURE: 큰 링 카운트다운 + 세트 진행 점
    COLOUR and TYPE: 준비 앰버 / 연습 레드 / 휴식 블루, Figtree 숫자 + Plex Sans KR
    LAYOUT: 타이머 상단 → 컨트롤 → 설정 한 열 */
-:root{color-scheme:light dark;--bg:light-dark(#f4f4f2,#111214);--ink:light-dark(#141518,#f1f1ef);--mut:light-dark(#62656c,#9a9ca3);--card:light-dark(#fff,#1b1c20);--line:light-dark(#dcdcd8,#2c2d33);--prep:#ffb400;--work:#e6261f;--rest:#0a5cff;--done:#00a05a;--ph:var(--mut)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* B4 레슨 노트와 같은 팔레트·폰트 */
+:root{color-scheme:light;--bg:#F3F1EC;--ink:#17191E;--mut:#5B5F68;--card:#fff;--line:#E2DED6;--acc:#C2410C;--prep:#0F5C5A;--work:#C2410C;--rest:#1E3A8A;--done:#17191E;--ph:var(--ink);--display:"Space Grotesk","IBM Plex Sans KR",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",-apple-system,"Apple SD Gothic Neo",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
 .band{padding:clamp(12px,3vw,32px) max(4vw,12px);max-width:560px;margin:0 auto}
 h1{font-size:clamp(18px,2.6vw,24px);line-height:1.1;margin:0}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:10px}
+.main{min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+.top{text-align:center;padding-bottom:10px}
+.top h1{font:700 clamp(20px,5.6vw,26px)/1.2 var(--display);letter-spacing:-.5px;text-wrap:balance}
+.top h1 em{color:var(--acc);font-style:italic}
+.top small{display:block;font-size:13px;font-weight:400;letter-spacing:0;color:var(--mut);margin-top:4px;line-height:1.35}
+.top small+small{margin-top:1px}
 .sub{color:var(--mut);margin:0;font-size:14px}
 button,input,select{font:inherit;color:inherit}
-button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px;cursor:pointer;font-weight:600}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px;cursor:pointer;font-weight:600}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--rest);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-.stage{position:relative;border-radius:20px;background:var(--ph);color:#fff;padding:14px 14px 12px;transition:background .35s;overflow:hidden}
-.stage.prep{--ph:var(--prep);color:#1a1300}.stage.work{--ph:var(--work)}.stage.rest{--ph:var(--rest)}.stage.done{--ph:var(--done)}.stage.idle{--ph:#3a3c44}
-.ring{position:relative;width:min(78vw,44svh,340px);aspect-ratio:1;margin:4px auto 6px;container-type:inline-size}
+.stage{position:relative;border-radius:20px;box-shadow:0 1px 0 rgba(0,0,0,.04);background:var(--ph);color:#fff;padding:14px 14px 12px;transition:background .35s;overflow:hidden}
+.stage.prep{--ph:var(--prep)}.stage.work{--ph:var(--work)}.stage.rest{--ph:var(--rest)}.stage.done{--ph:var(--done)}.stage.idle{--ph:var(--ink)}
+.ring{position:relative;width:min(78vw,40svh,340px);aspect-ratio:1;margin:4px auto 6px;container-type:inline-size}
 .ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:14}
 .ring .bgc{stroke:currentColor;opacity:.18}.ring .fgc{stroke:currentColor;stroke-linecap:round}
 .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
 .phase{font-weight:700;font-size:clamp(16px,8cqw,28px)}
-.time{font:800 clamp(44px,27cqw,96px)/1 ui-rounded,-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.time{font:700 clamp(44px,27cqw,96px)/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .meta{font-size:clamp(13px,4.6cqw,15px);opacity:.9;white-space:nowrap}
 .dots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:4px}
 .dots i{width:12px;height:12px;border-radius:50%;background:currentColor;opacity:.25}.dots i.on{opacity:1}.dots i.cur{opacity:1;outline:2px solid currentColor;outline-offset:2px;background:transparent}
 .ctrl{display:grid;grid-template-columns:1fr 1.7fr 1fr 1fr;gap:8px;margin-top:8px}
 .ctrl button{padding:0 6px;white-space:nowrap;background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35);color:inherit}
-.ctrl .big{background:#fff;color:#141518;border-color:#fff;font-size:18px}
+.ctrl .big{background:#fff;color:var(--ink);border-color:#fff;font-size:18px}
 .next{text-align:center;font-size:14px;opacity:.85;margin-top:4px;min-height:22px}
 .mbar{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.25)}
-.stage.prep .mbar{border-top-color:rgba(0,0,0,.2)}
+
 .mbar button{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35);color:inherit}
-.mbar #mt{min-width:0;padding:0 10px;white-space:nowrap}.mbar #tap{padding:0 12px}.mbar #mt[aria-pressed=true]{background:#fff;color:#141518;border-color:#fff}
+.mbar #mt{min-width:0;padding:0 10px;white-space:nowrap}.mbar #tap{padding:0 12px}.mbar #mt[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}
 .bpmbox{display:flex;align-items:center;gap:6px}.bpmbox button{width:44px;padding:0;font-size:22px}
-.bpmv{text-align:center;min-width:52px;line-height:1}.bpmv b{display:block;font:800 30px/1 ui-rounded,-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums}.bpmv small{font-size:12px;opacity:.85}
+.bpmv{text-align:center;min-width:52px;line-height:1}.bpmv b{display:block;font:700 30px/1 var(--display);font-variant-numeric:tabular-nums}.bpmv small{font-size:12px;opacity:.85}
 .mhint{text-align:center;font-size:12px;opacity:.85;margin:6px 0 0;min-height:18px}
 .beat{position:absolute;top:14px;right:16px;width:14px;height:14px;border-radius:50%;background:currentColor;opacity:.2}
 .beat.hit{opacity:1}
 </style>
-<section class="band">
-  <div class="top"><h1>기타 연습 리피트 타이머</h1><button id="openSet">설정</button></div>
+<section class="band main">
+  <div class="top"><h1>Practice Makes Perfect—<em>and Fun!</em></h1></div>
   <div class="stage idle" id="stage">
     <div class="beat" id="beat" title="메트로놈"></div>
     <div class="ring">
@@ -93,30 +101,32 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   </div>
 </section>
 <style>
-.sheet{position:fixed;inset:0;z-index:10;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.sheet[hidden]{display:none}
 .set{display:grid;gap:14px}
-.shead{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;background:var(--bg);padding:12px 0;z-index:1}
-.shead .done{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.f{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.f{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px}
 .f label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
 .f.prep{border-top:5px solid var(--prep)}.f.work{border-top:5px solid var(--work)}.f.rest{border-top:5px solid var(--rest)}
 .mmss{display:flex;align-items:center;gap:4px}
 .mmss input,.num{width:100%;min-height:44px;font-size:18px;text-align:right;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;font-variant-numeric:tabular-nums}
 .mmss span{color:var(--mut);flex:none;white-space:nowrap}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
-.chk input{width:22px;height:22px}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
 .hint{font-size:13px;color:var(--mut);margin:4px 0 0}
 .presets{display:flex;flex-wrap:wrap;gap:8px}
 .presets button{font-size:14px}
+.presets .mine{display:inline-flex}.presets .mine button:first-child{border-radius:10px 0 0 10px;border-right:0}.presets .mine .del{border-radius:0 10px 10px 0;padding:0 12px;color:var(--mut)}
+.psave{display:flex;gap:8px;margin-top:12px}.psave input{flex:1;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px}
 .total{font-weight:700;white-space:nowrap}
-h2{font-size:18px;margin:0 0 4px}
+.fold{border-top:1px solid var(--line)}.fold:last-child{border-bottom:1px solid var(--line)}
+.fold summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:56px;cursor:pointer}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary::after{content:"";margin-left:auto;width:10px;height:10px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .2s}
+.fold[open] summary::after{transform:rotate(-135deg)}
+.fold .st{font-size:18px;font-weight:700}.fold>.set{padding-bottom:16px}
 @media(max-width:600px){.row3{grid-template-columns:minmax(0,1fr)}}
 </style>
-<div class="sheet" id="sheet" hidden role="dialog" aria-label="설정">
-<section class="band set" id="settings">
-  <div class="shead"><div><h2>설정</h2><p class="sub">총 소요 시간 <span class="total" id="total">–</span></p></div><button class="done" id="closeSet">완료</button></div>
+<section class="band" id="settings">
+  <details class="fold" id="dSet"><summary><span class="st">설정</span><span class="sub">총 소요 시간 <b class="total" id="total">–</b></span></summary><div class="set">
   <div class="row3">
     <div class="f prep"><label>준비</label><div class="mmss"><input type="number" min="0" max="99" id="pm"><span>분</span><input type="number" min="0" max="59" id="ps"><span>초</span></div></div>
     <div class="f work"><label>연습</label><div class="mmss"><input type="number" min="0" max="99" id="wm"><span>분</span><input type="number" min="0" max="59" id="ws"><span>초</span></div></div>
@@ -132,17 +142,20 @@ h2{font-size:18px;margin:0 0 4px}
     <div class="f"><label for="bpm">시작 BPM</label><input class="num" type="number" min="30" max="300" id="bpm"><p class="hint">박자 <select id="sig"><option>2</option><option>3</option><option selected>4</option><option>6</option></select> /4</p></div>
     <div class="f"><label for="inc">세트마다 BPM 증가</label><input class="num" type="number" min="0" max="40" id="inc"><p class="hint">스피드 빌딩용. 0이면 고정.</p></div>
   </div>
-  <div class="f"><label>프리셋</label><div class="presets" id="presets"></div></div>
+  </div></details>
+  <details class="fold" id="dPre"><summary><span class="st">프리셋</span></summary><div class="set">
+  <div class="f"><div class="presets" id="presets"></div>
+    <form class="psave" id="psave"><input id="pname" maxlength="20" placeholder="지금 설정을 프리셋으로 저장 (이름)" aria-label="프리셋 이름"><button>저장</button></form>
+    <p class="hint" id="pmsg"></p></div>
+  </div></details>
 </section>
-</div>
 <script>
 {
 const $=id=>document.getElementById(id);
 const PRESETS=[
  {n:'스케일 5분×4',v:{p:10,w:300,r:60,sets:4,bpm:80,inc:4}},
  {n:'곡 구간 반복 2분×6',v:{p:5,w:120,r:30,sets:6,bpm:90,inc:0}},
- {n:'스피드 빌딩 1분×8',v:{p:5,w:60,r:20,sets:8,bpm:100,inc:5}},
- {n:'포모도로 25/5',v:{p:0,w:1500,r:300,sets:4,bpm:80,inc:0}}];
+ {n:'스피드 빌딩 1분×8',v:{p:5,w:60,r:20,sets:8,bpm:100,inc:5}}];
 const DEF={p:10,w:300,r:60,sets:4,prepOnce:false,lastRest:true,count:true,voice:false,bpm:80,sig:'4',inc:0};
 let cfg=Object.assign({},DEF);
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('rt-cfg')||'{}'))}catch(e){}
@@ -228,14 +241,24 @@ $('play').onclick=()=>running?pause():start();
 $('reset').onclick=reset;
 $('skip').onclick=()=>{if(!list.length)return;enter(i+1,true)};
 $('prev').onclick=()=>{if(!list.length)return;const cur=list[i];if(cur&&left<cur.d-2){enter(i,false)}else enter(Math.max(0,i-1),false)};
-document.addEventListener('keydown',e=>{if(e.code==='Space'&&$('sheet').hidden&&!/INPUT|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();$('play').click()}});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();$('play').click()}});
 $('settings').addEventListener('input',()=>{fromForm();totalTxt();if(!list.length||i>=list.length){list=[];render()}});
-$('presets').innerHTML=PRESETS.map((p,k)=>'<button data-k="'+k+'">'+p.n+'</button>').join('');
-$('presets').onclick=e=>{const b=e.target.closest('button');if(!b)return;Object.assign(cfg,PRESETS[b.dataset.k].v);toForm();reset();totalTxt()};
+let mine=[];try{mine=JSON.parse(localStorage.getItem('rt-presets')||'[]')}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEYS=['p','w','r','sets','prepOnce','lastRest','count','voice','bpm','sig','inc'];
+function saveMine(){try{localStorage.setItem('rt-presets',JSON.stringify(mine))}catch(e){}}
+function drawPresets(){$('presets').innerHTML=PRESETS.map((p,k)=>'<button data-k="'+k+'">'+esc(p.n)+'</button>').join('')+
+ mine.map((p,k)=>'<span class="mine"><button data-m="'+k+'">'+esc(p.n)+'</button><button class="del" data-d="'+k+'" aria-label="'+esc(p.n)+' 삭제">×</button></span>').join('')}
+$('presets').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.d!==undefined){const p=mine[+b.dataset.d];if(b.dataset.armed){mine.splice(+b.dataset.d,1);saveMine();drawPresets();$('pmsg').textContent='\''+p.n+'\' 삭제됨'}else{b.dataset.armed=1;b.textContent='삭제?';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='×'}},3000)}return}
+ const v=b.dataset.m!==undefined?mine[+b.dataset.m].v:PRESETS[+b.dataset.k].v;Object.assign(cfg,v);toForm();reset();totalTxt();$('pmsg').textContent=''};
+$('psave').onsubmit=e=>{e.preventDefault();fromForm();const n=$('pname').value.trim()||('내 프리셋 '+(mine.length+1));
+ const v={};for(const k of KEYS)v[k]=cfg[k];const i0=mine.findIndex(x=>x.n===n);if(i0>=0)mine[i0].v=v;else mine.push({n,v});
+ saveMine();drawPresets();$('pname').value='';$('pmsg').textContent='\''+n+'\' '+(i0>=0?'덮어씀':'저장됨')};
+drawPresets();
+for(const id of['dSet','dPre']){const d=$(id);try{d.open=localStorage.getItem('rt-'+id)==='1'}catch(e){}
+ d.addEventListener('toggle',()=>{try{localStorage.setItem('rt-'+id,d.open?'1':'0')}catch(e){}})}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&running)wake(true)});
-$('openSet').onclick=()=>{$('sheet').hidden=false;$('closeSet').focus()};
-$('closeSet').onclick=()=>{$('sheet').hidden=true;$('openSet').focus()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)$('closeSet').click()});
 toForm();totalTxt();render();
 // 오프라인 캐시
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
