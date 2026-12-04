@@ -27,10 +27,13 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",-apple-system,"Apple SD Gothic Neo",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
 .band{padding:clamp(12px,3vw,32px) max(4vw,12px);max-width:560px;margin:0 auto}
 h1{font-size:clamp(18px,2.6vw,24px);line-height:1.1;margin:0}
-.main{min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+.main{padding-bottom:12px}
 .top{text-align:center;padding-bottom:10px}
-.top h1{font:700 clamp(20px,5.6vw,26px)/1.2 var(--display);letter-spacing:-.5px;text-wrap:balance}
-.top h1 em{color:var(--acc);font-style:italic}
+.top{padding:8px 0 14px}
+/* B4 .title h1 과 동일: IBM Plex Sans KR 700 / 26px / -0.5px */
+.top h1{font-family:"IBM Plex Sans KR",system-ui,sans-serif;font-weight:700;font-size:clamp(20px,5.4vw,26px);line-height:1.3;letter-spacing:-.5px;text-wrap:balance}
+.top h1 em{font-style:normal;color:var(--acc);white-space:nowrap}
+
 .top small{display:block;font-size:13px;font-weight:400;letter-spacing:0;color:var(--mut);margin-top:4px;line-height:1.35}
 .top small+small{margin-top:1px}
 .sub{color:var(--mut);margin:0;font-size:14px}
@@ -69,7 +72,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .beat.hit{opacity:1}
 </style>
 <section class="band main">
-  <div class="top"><h1>Practice Makes Perfect—<em>and Fun!</em></h1></div>
+  <div class="top"><h1>연습연습<em>연습</em></h1></div>
   <div class="stage idle" id="stage">
     <div class="beat" id="beat" title="메트로놈"></div>
     <div class="ring">
@@ -117,12 +120,18 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .presets .mine{display:inline-flex}.presets .mine button:first-child{border-radius:10px 0 0 10px;border-right:0}.presets .mine .del{border-radius:0 10px 10px 0;padding:0 12px;color:var(--mut)}
 .psave{display:flex;gap:8px;margin-top:12px}.psave input{flex:1;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px}
 .total{font-weight:700;white-space:nowrap}
-.fold{border-top:1px solid var(--line)}.fold:last-child{border-bottom:1px solid var(--line)}
-.fold summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:56px;cursor:pointer}
+#settings{padding-top:0;display:grid;gap:10px}
+.fold{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:0 18px}
+.fold summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:60px;cursor:pointer}
 .fold summary::-webkit-details-marker{display:none}
 .fold summary::after{content:"";margin-left:auto;width:10px;height:10px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .2s}
 .fold[open] summary::after{transform:rotate(-135deg)}
-.fold .st{font-size:18px;font-weight:700}.fold>.set{padding-bottom:16px}
+.fold .st{font-size:17px;font-weight:700}.fold>.set{padding-bottom:18px}
+.fold .f{background:var(--bg);border:0;border-radius:14px}
+.fold .f.prep{box-shadow:inset 4px 0 0 var(--prep)}.fold .f.work{box-shadow:inset 4px 0 0 var(--work)}.fold .f.rest{box-shadow:inset 4px 0 0 var(--rest)}
+.fold .f.prep,.fold .f.work,.fold .f.rest{border-top:0;padding-left:18px}
+.fold .mmss input,.fold .num,.fold .psave input{background:var(--card)}
+.fold summary::after{margin-right:4px}
 @media(max-width:600px){.row3{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band" id="settings">
@@ -255,9 +264,8 @@ $('presets').onclick=e=>{const b=e.target.closest('button');if(!b)return;
 $('psave').onsubmit=e=>{e.preventDefault();fromForm();const n=$('pname').value.trim()||('내 프리셋 '+(mine.length+1));
  const v={};for(const k of KEYS)v[k]=cfg[k];const i0=mine.findIndex(x=>x.n===n);if(i0>=0)mine[i0].v=v;else mine.push({n,v});
  saveMine();drawPresets();$('pname').value='';$('pmsg').textContent='\''+n+'\' '+(i0>=0?'덮어씀':'저장됨')};
+
 drawPresets();
-for(const id of['dSet','dPre']){const d=$(id);try{d.open=localStorage.getItem('rt-'+id)==='1'}catch(e){}
- d.addEventListener('toggle',()=>{try{localStorage.setItem('rt-'+id,d.open?'1':'0')}catch(e){}})}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&running)wake(true)});
 toForm();totalTxt();render();
 // 오프라인 캐시
