@@ -96,8 +96,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       <button id="skip">다음 ▶</button>
       <button id="reset">리셋</button>
     </div>
-    <div class="mbar" aria-label="메트로놈">
-      <button id="mt" class="only-time" aria-pressed="false">메트로놈 끔</button>
+    <div class="mbar only-bar" aria-label="메트로놈">
+      <button id="mt" aria-pressed="false">메트로놈 끔</button>
       <div class="bpmbox">
         <button id="bm" aria-label="BPM 내리기">−</button>
         <div class="bpmv"><b id="bv">80</b><small>BPM</small></div>
@@ -105,7 +105,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       </div>
       <button id="tap">탭</button>
     </div>
-    <p class="mhint" id="mhint"></p>
+    <p class="mhint only-bar" id="mhint"></p>
   </div>
 </section>
 <style>
@@ -147,18 +147,16 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 <section class="band" id="settings">
   <details class="fold" id="dSet"><summary><span class="st">설정</span><span class="sub">총 소요 시간 <b class="total" id="total">–</b></span></summary><div class="set">
   <div class="row3">
-    <div class="f prep only-time"><label>준비</label><div class="mmss"><input type="number" inputmode="numeric" min="0" max="99" id="pm"><span>분</span><input type="number" inputmode="numeric" min="0" max="59" id="ps"><span>초</span></div></div>
-    <div class="f work only-time"><label>연습</label><div class="mmss"><input type="number" inputmode="numeric" min="0" max="99" id="wm"><span>분</span><input type="number" inputmode="numeric" min="0" max="59" id="ws"><span>초</span></div></div>
-    <div class="f work only-bar"><label for="bars">연습</label><div class="mmss"><input type="number" inputmode="numeric" min="1" max="999" id="bars"><span>마디</span></div><p class="hint" id="barHint"></p></div>
+    <div class="f prep"><label>준비</label><div class="mmss"><input type="number" inputmode="numeric" min="0" max="99" id="pm"><span>분</span><input type="number" inputmode="numeric" min="0" max="59" id="ps"><span>초</span></div><p class="hint only-bar" id="prepHint"></p></div>
+    <div class="f work"><label>연습</label><div class="mmss"><input type="number" inputmode="numeric" min="0" max="99" id="wm"><span>분</span><input type="number" inputmode="numeric" min="0" max="59" id="ws"><span>초</span></div><p class="hint only-bar" id="barHint"></p></div>
     <div class="f rest"><label>휴식</label><div class="mmss"><input type="number" inputmode="numeric" min="0" max="99" id="rm"><span>분</span><input type="number" inputmode="numeric" min="0" max="59" id="rs"><span>초</span></div></div>
   </div>
   <div class="row2">
     <div class="f"><label for="sets">세트 수</label><input class="num" type="number" inputmode="numeric" min="1" max="99" id="sets"></div>
-    <div class="f opts"><label class="chk only-time"><input type="checkbox" id="prepOnce">준비는 첫 세트만</label><label class="chk"><input type="checkbox" id="lastRest">마지막 휴식 생략</label><label class="chk only-time"><input type="checkbox" id="count">연습 끝 3초 전 카운트 비프</label><label class="chk"><input type="checkbox" id="voice">단계 이름 음성 안내</label></div>
+    <div class="f opts"><label class="chk"><input type="checkbox" id="prepOnce">준비는 첫 세트만</label><label class="chk"><input type="checkbox" id="lastRest">마지막 휴식 생략</label><label class="chk"><input type="checkbox" id="count"><span>연습 끝 알림<br><small class="hint only-time">끝나기 3초 전 비프</small><small class="hint only-bar">마지막 마디를 높은 음으로</small></span></label><label class="chk"><input type="checkbox" id="voice">단계 이름 음성 안내</label></div>
   </div>
   <div class="row3">
-    <div class="f only-time"><label>메트로놈</label><p class="hint">시간 모드에서는 타이머가 멈춰 있을 때만 단독 메트로놈으로 울립니다. 박자에 맞춰 연습하려면 마디 모드를 쓰세요.</p></div>
-    <div class="f"><label for="bpm">BPM</label><input class="num" type="number" inputmode="numeric" min="30" max="300" id="bpm"><p class="hint">박자 <select id="sig"><option>2</option><option>3</option><option selected>4</option><option>6</option></select> /4</p></div>
+    <div class="f only-bar"><label for="bpm">BPM</label><input class="num" type="number" inputmode="numeric" min="30" max="300" id="bpm"><p class="hint">박자 <select id="sig"><option>2</option><option>3</option><option selected>4</option><option>6</option></select> /4</p></div>
     <div class="f only-bar"><label for="inc">세트마다 BPM 증가</label><input class="num" type="number" inputmode="numeric" min="0" max="40" id="inc"><p class="hint">스피드 빌딩용. 0이면 고정.</p></div>
   </div>
   </div></details>
@@ -175,11 +173,12 @@ const $=id=>document.getElementById(id);
 const PRESETS=[
  {n:'5분×4',v:{mode:'time',p:10,w:300,r:60,sets:4}},
  {n:'2분×6',v:{mode:'time',p:5,w:120,r:30,sets:6}},
- {n:'스피드 빌딩 24마디×8',v:{mode:'bar',bars:24,r:20,sets:8,bpm:100,inc:5,sig:'4'}}];
-const DEF={mode:'time',p:10,w:300,r:60,bars:16,sets:4,prepOnce:false,lastRest:true,count:true,voice:false,bpm:80,sig:'4',inc:0,metro:false};
+ {n:'스피드 빌딩 1분×8',v:{mode:'bar',p:5,w:60,r:20,sets:8,bpm:100,inc:5,sig:'4'}}];
+const DEF={mode:'time',p:10,w:300,r:60,sets:4,prepOnce:false,lastRest:true,count:true,voice:false,bpm:80,sig:'4',inc:0,metro:false,metroBar:true};
 let cfg=Object.assign({},DEF);
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('rt-cfg')||'{}'))}catch(e){}
 if(cfg.mode!=='bar')cfg.mode='time';
+const mOn=()=>!!cfg.metroBar;
 const NAME={prep:'준비',work:'연습',rest:'휴식'};
 const fmt=s=>{s=Math.max(0,Math.ceil(s-1e-3));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const isBar=()=>cfg.mode==='bar';
@@ -187,21 +186,22 @@ const SIG=()=>+cfg.sig||4;
 function save(){try{localStorage.setItem('rt-cfg',JSON.stringify(cfg))}catch(e){}}
 function toForm(){
  $('pm').value=Math.floor(cfg.p/60);$('ps').value=cfg.p%60;$('wm').value=Math.floor(cfg.w/60);$('ws').value=cfg.w%60;$('rm').value=Math.floor(cfg.r/60);$('rs').value=cfg.r%60;
- $('bars').value=cfg.bars;$('sets').value=cfg.sets;for(const k of['prepOnce','lastRest','count','voice'])$(k).checked=!!cfg[k];
+ $('sets').value=cfg.sets;for(const k of['prepOnce','lastRest','count','voice'])$(k).checked=!!cfg[k];
  $('bpm').value=cfg.bpm;$('sig').value=cfg.sig;$('inc').value=cfg.inc;modeUI()}
 function fromForm(){
  const n=id=>Math.max(0,parseInt($(id).value)||0);
  cfg.p=n('pm')*60+Math.min(59,n('ps'));cfg.w=Math.max(1,n('wm')*60+Math.min(59,n('ws')));cfg.r=n('rm')*60+Math.min(59,n('rs'));
- cfg.bars=Math.max(1,Math.min(999,n('bars')||1));
  cfg.sets=Math.max(1,Math.min(99,n('sets')||1));for(const k of['prepOnce','lastRest','count','voice'])cfg[k]=$(k).checked;
  cfg.bpm=Math.max(30,Math.min(300,n('bpm')||80));cfg.sig=$('sig').value;cfg.inc=Math.min(40,n('inc'));save()}
-// 단계 목록. 마디 모드: 카운트인 1마디(준비) → 연습 N마디 → 휴식(초)
+// 마디 모드 보정: 설정한 시간을 가장 가까운 마디 수로 맞춤 (최소 1마디)
+const toBars=(sec,bpm)=>Math.max(1,Math.round(sec/(SIG()*60/bpm)));
+// 단계 목록. 마디 모드: 준비=카운트인(마디) → 연습(마디) → 휴식(초)
 function build(){
  const L=[];for(let s=1;s<=cfg.sets;s++){
   if(isBar()){
-   const bpm=Math.min(300,cfg.bpm+cfg.inc*(s-1)),spb=60/bpm;
-   L.push({t:'prep',d:SIG()*spb,s,bpm,beats:SIG()});
-   L.push({t:'work',d:cfg.bars*SIG()*spb,s,bpm,beats:cfg.bars*SIG()});
+   const bpm=Math.min(300,cfg.bpm+cfg.inc*(s-1)),bl=SIG()*60/bpm;
+   if(cfg.p>0&&(!cfg.prepOnce||s===1)){const cb=toBars(cfg.p,bpm);L.push({t:'prep',d:cb*bl,s,bpm,beats:cb*SIG(),bars:cb})}
+   const wb=toBars(cfg.w,bpm);L.push({t:'work',d:wb*bl,s,bpm,beats:wb*SIG(),bars:wb});
   }else{
    if(cfg.p>0&&(!cfg.prepOnce||s===1))L.push({t:'prep',d:cfg.p,s});
    L.push({t:'work',d:cfg.w,s});
@@ -209,7 +209,9 @@ function build(){
   if(cfg.r>0&&!(cfg.lastRest&&s===cfg.sets))L.push({t:'rest',d:cfg.r,s})}
  return L}
 function totalTxt(){const t=build().reduce((a,b)=>a+b.d,0);$('total').textContent=fmt(t)+(t>=3600?' (1시간 이상)':'');
- $('barHint').textContent=cfg.bars+'마디 = '+fmt(cfg.bars*SIG()*60/cfg.bpm).replace(/^00:/,'')+(cfg.bars*SIG()*60/cfg.bpm<60?'초':'')+' ('+cfg.bpm+' BPM, '+cfg.sig+'/4 기준) · 매 세트 시작 전 카운트인 1마디'}
+ const bl=SIG()*60/cfg.bpm,wb=toBars(cfg.w,cfg.bpm),cb=toBars(cfg.p,cfg.bpm),base=' ('+cfg.bpm+' BPM, '+cfg.sig+'/4)';
+ $('barHint').textContent='→ '+wb+'마디 = '+fmt(wb*bl)+base+(cfg.inc?' · BPM이 오르면 세트마다 다시 맞춤':'');
+ $('prepHint').textContent=cfg.p>0?'→ 카운트인 '+cb+'마디 = '+fmt(cb*bl)+base:'→ 카운트인 없음'}
 let list=[],i=0,left=0,running=false,last=0,raf=0,lastBeep=-1;
 // ---- 오디오 ----
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
@@ -239,10 +241,12 @@ function barTick(){const a=ac;if(!running||!barPhase(sk))return stopTick();
    if(ph.t==='prep'&&list[sk+1]&&list[sk+1].t==='work'){aEnd[sk+1]=aEnd[sk]+list[sk+1].d;sk++;pbeat=0;ph=list[sk]}else break}
   const spb=60/ph.bpm,acc=pbeat%SIG()===0;
   const lastBar=ph.t==='work'&&nextNote>=aEnd[sk]-SIG()*spb-.005;
-  if(ph.t==='prep')tone(acc?1200:900,.05,acc?.55:.4,nextNote);         // 카운트인
-  else if(lastBar)tone(acc?2400:2000,.07,.6,nextNote);                 // 마지막 마디
-  else tone(acc?1500:1000,.05,acc?.6:.35,nextNote);
-  flash(nextNote);nextNote+=spb;pbeat++}}
+  let snd=true;
+  if(ph.t==='prep')tone(acc?1200:900,.05,acc?.55:.4,nextNote);                 // 카운트인 (항상)
+  else if(lastBar&&cfg.count)tone(acc?2400:2000,.07,.6,nextNote);             // 마지막 마디 알림
+  else if(mOn())tone(acc?1500:1000,.05,acc?.6:.35,nextNote);              // 메트로놈 켬
+  else snd=false;
+  if(snd)flash(nextNote);nextNote+=spb;pbeat++}}
 function stopTick(){clearInterval(mTimer);mTimer=0}
 // ---- 화면 꺼짐 방지 ----
 let wl=null;async function wake(on){try{if(on&&navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}else if(!on&&wl){await wl.release();wl=null}}catch(e){}}
@@ -256,7 +260,7 @@ function enter(k,sound,cont){i=k;lastBeep=-1;const cur=list[i];
  }else if(sound){phaseSound(cur.t);say(NAME[cur.t])}
  render()}
 function finish(){running=false;stopTick();wake(false);i=list.length;left=0;phaseSound('done');say('연습 끝');render()}
-function loop(t){if(!running)return;const dt=(t-last)/1000;last=t;
+function loop(t){if(!running)return;const dt=Math.max(0,(t-last)/1000);last=t; // 첫 프레임 시각이 시작 시각보다 앞설 수 있어 음수 방지
  const cur=list[i];
  if(barPhase(i)&&aEnd[i]!==undefined)left=aEnd[i]-now();else left-=dt;
  // 3초 카운트: 휴식은 항상, 시간 모드 준비도 항상, 시간 모드 연습은 옵션
@@ -288,20 +292,20 @@ function render(){
  let meta='세트 – / '+cfg.sets;
  if(done)meta=cfg.sets+'세트 완료';
  else if(cur){meta='세트 '+cur.s+' / '+cfg.sets;
-  if(isBar()&&cur.t==='work'){const spb=60/cur.bpm,el=Math.max(0,cur.d-left),bar=Math.min(cfg.bars,Math.floor(el/spb/SIG()+1e-6)+1);meta+=' · 마디 '+bar+'/'+cfg.bars}
+  if(isBar()&&cur.t!=='rest'){const spb=60/cur.bpm,el=Math.max(0,cur.d-left),bar=Math.min(cur.bars,Math.floor(el/spb/SIG()+1e-6)+1);meta+=' · 마디 '+bar+'/'+cur.bars}
   if(isBar()&&cur.bpm)meta+=' · '+cur.bpm}
- else if(isBar())meta+=' · '+cfg.bars+'마디';
+ else if(isBar()){const w=build().find(x=>x.t==='work');if(w)meta+=' · '+w.bars+'마디'}
  $('meta').textContent=meta;
  const frac=cur?Math.max(0,Math.min(1,left/cur.d)):done?0:1;$('arc').setAttribute('stroke-dashoffset',(552.9*(1-frac)).toFixed(1));
  $('dots').innerHTML=Array.from({length:cfg.sets},(_,k)=>{const s=k+1;const c=done||(cur&&s<cur.s)?'on':cur&&s===cur.s?'cur':'';return '<i class="'+c+'"></i>'}).join('');
- const nx=list[i+1];$('next').textContent=cur?(nx?'다음: '+(isBar()&&nx.t==='prep'?'카운트인':NAME[nx.t])+' '+(isBar()&&nx.t==='work'?cfg.bars+'마디':fmt(nx.d))+(nx.s!==cur.s?' (세트 '+nx.s+')':''):'다음: 끝'):'';
- $('mt').textContent=cfg.metro?'메트로놈 켬':'메트로놈 끔';$('mt').setAttribute('aria-pressed',!!cfg.metro);$('bv').textContent=curBpm();
- $('mhint').textContent=isBar()?(cfg.sig+'/4 · 연습 구간 내내 메트로놈'+(cfg.inc?' · 세트마다 +'+cfg.inc:'')):(free?'단독 메트로놈 · '+cfg.sig+'/4':cfg.metro?'타이머가 멈춰 있을 때만 울림':'');
+ const nx=list[i+1];$('next').textContent=cur?(nx?'다음: '+(isBar()&&nx.t==='prep'?'카운트인':NAME[nx.t])+' '+(isBar()&&nx.t!=='rest'?nx.bars+'마디':fmt(nx.d))+(nx.s!==cur.s?' (세트 '+nx.s+')':''):'다음: 끝'):'';
+ $('mt').textContent=mOn()?'메트로놈 켬':'메트로놈 끔';$('mt').setAttribute('aria-pressed',!!mOn());$('bv').textContent=curBpm();
+ $('mhint').textContent=free?'단독 메트로놈 · '+cfg.sig+'/4':isBar()?(cfg.sig+'/4 · '+(mOn()?'연습 내내 클릭':'카운트인·마지막 마디만')+(cfg.inc?' · 세트마다 +'+cfg.inc:'')):(mOn()?'타이머가 멈춰 있을 때만 울림':'');
  $('play').textContent=running?'일시정지':(cur&&!done?'계속':'시작');
  }
 function modeUI(){document.documentElement.dataset.mode=cfg.mode;$('mdTime').setAttribute('aria-checked',!isBar());$('mdBar').setAttribute('aria-checked',isBar())}
 function setMode(m){if(cfg.mode===m)return;cfg.mode=m;free=false;stopTick();save();modeUI();reset();totalTxt()}
-function setMetro(on){audio();cfg.metro=on;save();free=on&&!isBar()&&!running&&!active();if(free)freeStart();else if(!running)stopTick();render()}
+function setMetro(on){cfg.metroBar=on;save();render()}
 function bump(d){const old=curBpm(),nb=Math.max(30,Math.min(300,old+d)),delta=nb-old;if(!delta)return;
  cfg.bpm=Math.max(30,Math.min(300,cfg.bpm+delta));
  if(isBar()&&list.length){
@@ -313,7 +317,7 @@ function bump(d){const old=curBpm(),nb=Math.max(30,Math.min(300,old+d)),delta=nb
  $('bpm').value=cfg.bpm;save();totalTxt();render()}
 let taps=[];
 $('mdTime').onclick=()=>setMode('time');$('mdBar').onclick=()=>setMode('bar');
-$('mt').onclick=()=>setMetro(!cfg.metro);
+$('mt').onclick=()=>setMetro(!mOn());
 $('bm').onclick=()=>bump(-1);$('bp').onclick=()=>bump(1);
 for(const [id,d] of [['bm',-5],['bp',5]]){let t=0;const b=$(id);b.addEventListener('pointerdown',()=>{t=setTimeout(function rep(){bump(d);t=setTimeout(rep,350)},500)});for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>clearTimeout(t))}
 $('tap').onclick=()=>{const n=performance.now();taps=taps.filter(t=>n-t<2000);taps.push(n);if(taps.length>=2){const iv=(taps[taps.length-1]-taps[0])/(taps.length-1);bump(Math.round(60000/iv)-curBpm())}if(taps.length>5)taps.shift()};
@@ -325,7 +329,7 @@ document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT|BUTT
 $('settings').addEventListener('input',()=>{fromForm();totalTxt();if(!list.length||i>=list.length){list=[];render()}});
 let mine=[];try{mine=JSON.parse(localStorage.getItem('rt-presets')||'[]')}catch(e){}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEYS=['mode','p','w','r','bars','sets','prepOnce','lastRest','count','voice','bpm','sig','inc'];
+const KEYS=['mode','metroBar','p','w','r','sets','prepOnce','lastRest','count','voice','bpm','sig','inc'];
 function saveMine(){try{localStorage.setItem('rt-presets',JSON.stringify(mine))}catch(e){}}
 const tag=v=>(v.mode==='bar'?'마디':'시간');
 function drawPresets(){$('presets').innerHTML=PRESETS.map((p,k)=>'<button data-k="'+k+'">'+esc(p.n)+'</button>').join('')+
