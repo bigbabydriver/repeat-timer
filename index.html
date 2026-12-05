@@ -105,12 +105,17 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 </section>
 <style>
 .set{display:grid;gap:14px}
-.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.row3{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .f{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px}
 .f label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
 .f.prep{border-top:5px solid var(--prep)}.f.work{border-top:5px solid var(--work)}.f.rest{border-top:5px solid var(--rest)}
 .mmss{display:flex;align-items:center;gap:4px}
-.mmss input,.num{width:100%;min-height:44px;font-size:18px;text-align:right;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;font-variant-numeric:tabular-nums}
+.mmss input,.num{width:100%;min-height:44px;font-size:18px;text-align:right;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px;font-variant-numeric:tabular-nums}
+/* 숫자칸 위아래 화살표 숨김: 좁은 칸에서 숫자를 가리지 않도록 */
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.row2{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.opts{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
 .mmss span{color:var(--mut);flex:none;white-space:nowrap}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
 .chk input{width:22px;height:22px;accent-color:var(--acc)}
@@ -132,24 +137,23 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .fold .f.prep,.fold .f.work,.fold .f.rest{border-top:0;padding-left:18px}
 .fold .mmss input,.fold .num,.fold .psave input{background:var(--card)}
 .fold summary::after{margin-right:4px}
-@media(max-width:600px){.row3{grid-template-columns:minmax(0,1fr)}}
+
 </style>
 <section class="band" id="settings">
   <details class="fold" id="dSet"><summary><span class="st">설정</span><span class="sub">총 소요 시간 <b class="total" id="total">–</b></span></summary><div class="set">
   <div class="row3">
-    <div class="f prep"><label>준비</label><div class="mmss"><input type="number" min="0" max="99" id="pm"><span>분</span><input type="number" min="0" max="59" id="ps"><span>초</span></div></div>
-    <div class="f work"><label>연습</label><div class="mmss"><input type="number" min="0" max="99" id="wm"><span>분</span><input type="number" min="0" max="59" id="ws"><span>초</span></div></div>
-    <div class="f rest"><label>휴식</label><div class="mmss"><input type="number" min="0" max="99" id="rm"><span>분</span><input type="number" min="0" max="59" id="rs"><span>초</span></div></div>
+    <div class="f prep"><label>준비</label><div class="mmss"><input type="number" inputmode="numeric" min="0" max="99" id="pm"><span>분</span><input type="number" inputmode="numeric" min="0" max="59" id="ps"><span>초</span></div></div>
+    <div class="f work"><label>연습</label><div class="mmss"><input type="number" inputmode="numeric" min="0" max="99" id="wm"><span>분</span><input type="number" inputmode="numeric" min="0" max="59" id="ws"><span>초</span></div></div>
+    <div class="f rest"><label>휴식</label><div class="mmss"><input type="number" inputmode="numeric" min="0" max="99" id="rm"><span>분</span><input type="number" inputmode="numeric" min="0" max="59" id="rs"><span>초</span></div></div>
   </div>
-  <div class="row3">
-    <div class="f"><label for="sets">세트 수</label><input class="num" type="number" min="1" max="99" id="sets"></div>
-    <div class="f"><label class="chk"><input type="checkbox" id="prepOnce">준비는 첫 세트만</label><label class="chk"><input type="checkbox" id="lastRest">마지막 휴식 생략</label></div>
-    <div class="f"><label class="chk"><input type="checkbox" id="count">끝나기 3초 전 카운트 비프</label><label class="chk"><input type="checkbox" id="voice">단계 이름 음성 안내</label></div>
+  <div class="row2">
+    <div class="f"><label for="sets">세트 수</label><input class="num" type="number" inputmode="numeric" min="1" max="99" id="sets"></div>
+    <div class="f opts"><label class="chk"><input type="checkbox" id="prepOnce">준비는 첫 세트만</label><label class="chk"><input type="checkbox" id="lastRest">마지막 휴식 생략</label><label class="chk"><input type="checkbox" id="count">끝나기 3초 전 카운트 비프</label><label class="chk"><input type="checkbox" id="voice">단계 이름 음성 안내</label></div>
   </div>
   <div class="row3">
     <div class="f"><label>메트로놈</label><p class="hint">타이머 화면의 버튼으로 켜고 끕니다. 타이머가 돌 때는 연습 구간에서만, 멈춰 있을 때는 단독으로 울립니다.</p></div>
-    <div class="f"><label for="bpm">시작 BPM</label><input class="num" type="number" min="30" max="300" id="bpm"><p class="hint">박자 <select id="sig"><option>2</option><option>3</option><option selected>4</option><option>6</option></select> /4</p></div>
-    <div class="f"><label for="inc">세트마다 BPM 증가</label><input class="num" type="number" min="0" max="40" id="inc"><p class="hint">스피드 빌딩용. 0이면 고정.</p></div>
+    <div class="f"><label for="bpm">시작 BPM</label><input class="num" type="number" inputmode="numeric" min="30" max="300" id="bpm"><p class="hint">박자 <select id="sig"><option>2</option><option>3</option><option selected>4</option><option>6</option></select> /4</p></div>
+    <div class="f"><label for="inc">세트마다 BPM 증가</label><input class="num" type="number" inputmode="numeric" min="0" max="40" id="inc"><p class="hint">스피드 빌딩용. 0이면 고정.</p></div>
   </div>
   </div></details>
   <details class="fold" id="dPre"><summary><span class="st">프리셋</span></summary><div class="set">
@@ -162,6 +166,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 {
 const $=id=>document.getElementById(id);
 const PRESETS=[
+ {n:'5분×4',v:{p:10,w:300,r:60,sets:4,bpm:80,inc:4}},
+ {n:'2분×6',v:{p:5,w:120,r:30,sets:6,bpm:90,inc:0}},
  {n:'스피드 빌딩 1분×8',v:{p:5,w:60,r:20,sets:8,bpm:100,inc:5}}];
 const DEF={p:10,w:300,r:60,sets:4,prepOnce:false,lastRest:true,count:true,voice:false,bpm:80,sig:'4',inc:0};
 let cfg=Object.assign({},DEF);
