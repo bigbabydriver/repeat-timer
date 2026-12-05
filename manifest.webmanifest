@@ -1,6 +1,6 @@
 {
-  "name": "기타 연습 리피트 타이머",
-  "short_name": "리피트 타이머",
+  "name": "반복",
+  "short_name": "반복",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

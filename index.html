@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>리피트 타이머</title>
+<title>반복</title>
 <meta name="theme-color" content="#17191E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="리피트 타이머">
+<meta name="apple-mobile-web-app-title" content="반복">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="banbok-180.png">
 <link rel="icon" type="image/png" href="banbok-192.png">
@@ -162,8 +162,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 {
 const $=id=>document.getElementById(id);
 const PRESETS=[
- {n:'스케일 5분×4',v:{p:10,w:300,r:60,sets:4,bpm:80,inc:4}},
- {n:'곡 구간 반복 2분×6',v:{p:5,w:120,r:30,sets:6,bpm:90,inc:0}},
  {n:'스피드 빌딩 1분×8',v:{p:5,w:60,r:20,sets:8,bpm:100,inc:5}}];
 const DEF={p:10,w:300,r:60,sets:4,prepOnce:false,lastRest:true,count:true,voice:false,bpm:80,sig:'4',inc:0};
 let cfg=Object.assign({},DEF);
